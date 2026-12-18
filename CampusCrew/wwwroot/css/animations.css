@@ -1,0 +1,1145 @@
+﻿/* =========================================================
+   CampusCrew - animations.css
+   Location : wwwroot/css/animations.css
+   Purpose  : 3D effects, floating cards, blobs, tilt,
+              skill strip and scroll reveal. Pure CSS - no library.
+   ========================================================= */
+
+/* blobs can go outside the page edge; hide the sideways scroll */
+body {
+    overflow-x: clip;
+}
+
+/* ---------- 1. Hero section ---------- */
+.cc-hero {
+    position: relative;
+    isolation: isolate; /* keeps blobs behind hero content */
+    padding: 3rem 0 4rem;
+}
+
+.cc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--cc-border);
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cc-primary);
+}
+
+.cc-eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cc-success);
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+}
+
+.cc-hero-title {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.08;
+}
+
+.cc-hero-lead {
+    font-size: 1.15rem;
+    color: var(--cc-muted);
+    max-width: 34rem;
+}
+
+/* ---------- 2. Floating colour blobs ---------- */
+.cc-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.35;
+    z-index: -1;
+    animation: cc-drift 14s ease-in-out infinite;
+    transition: transform 0.4s ease-out; /* smooth mouse parallax */
+}
+
+.cc-blob-1 {
+    width: 340px;
+    height: 340px;
+    background: #6C4CF1;
+    top: -60px;
+    left: -80px;
+}
+
+.cc-blob-2 {
+    width: 300px;
+    height: 300px;
+    background: #4F8BFF;
+    top: 120px;
+    right: -60px;
+    animation-delay: -4s;
+}
+
+.cc-blob-3 {
+    width: 260px;
+    height: 260px;
+    background: #FF8FC7;
+    bottom: -40px;
+    left: 35%;
+    animation-delay: -8s;
+}
+
+@keyframes cc-drift {
+    0%, 100% {
+        translate: 0 0;
+    }
+
+    33% {
+        translate: 30px -20px;
+    }
+
+    66% {
+        translate: -20px 25px;
+    }
+}
+
+/* ---------- 3. 3D card stack (hero right side) ---------- */
+.cc-scene {
+    position: relative;
+    height: 520px;
+    perspective: 1200px; /* how "deep" the 3D looks */
+}
+
+.cc-stack {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d; /* children keep their own depth */
+    /* --rx / --ry are changed by site.js when the mouse moves */
+    transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -12deg));
+    transition: transform 0.25s ease-out;
+}
+
+.cc-float-card {
+    position: absolute;
+    width: 290px;
+    padding: 1.25rem;
+    animation: cc-float 6s ease-in-out infinite;
+}
+
+    /* translateZ = distance from the screen: bigger = closer to you */
+    .cc-float-card.card-main {
+        top: 20px;
+        left: 18%;
+        transform: translateZ(70px);
+    }
+
+    .cc-float-card.card-back {
+        top: 10px;
+        right: 2%;
+        width: 250px;
+        transform: translateZ(-60px) rotate(4deg);
+        animation-delay: -2s;
+    }
+
+    .cc-float-card.card-front {
+        bottom: 50px;
+        left: -4%;
+        width: 240px;
+        transform: translateZ(120px);
+        animation-delay: -4s;
+    }
+
+@keyframes cc-float {
+    0%, 100% {
+        translate: 0 0;
+    }
+
+    50% {
+        translate: 0 -14px;
+    }
+}
+
+/* small pieces used inside the floating cards */
+.cc-status-open {
+    color: var(--cc-success);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.cc-match-value {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.cc-mini-btn {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--cc-border);
+    background: #fff;
+}
+
+.cc-mini-accept {
+    background: var(--cc-gradient);
+    color: #fff;
+    border: none;
+}
+
+/* ---------- 4. Avatar circles (initials) ---------- */
+.cc-avatars {
+    display: flex;
+}
+
+.cc-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 2px solid #fff;
+    margin-left: -8px;
+    background: var(--cc-gradient);
+}
+
+    .cc-avatar:first-child {
+        margin-left: 0;
+    }
+
+    .cc-avatar.a2 {
+        background: linear-gradient(135deg, #4F8BFF, #22C55E);
+    }
+
+    .cc-avatar.a3 {
+        background: linear-gradient(135deg, #FF8FC7, #F59E0B);
+    }
+
+/* ---------- 5. 3D tilt + light shine on hover ---------- */
+.cc-tilt {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out, box-shadow 0.25s ease;
+    will-change: transform;
+}
+
+    .cc-tilt:hover {
+        box-shadow: var(--cc-shadow-hover);
+    }
+
+    /* shine that follows the mouse (--mx / --my set by site.js) */
+    .cc-tilt::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.55), transparent 45%);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+    }
+
+    .cc-tilt:hover::after {
+        opacity: 1;
+    }
+
+/* ---------- 6. Infinite skill strip (marquee) ---------- */
+.cc-marquee {
+    overflow: hidden;
+    /* fade out at both edges */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.cc-marquee-track {
+    display: flex;
+    gap: 1rem;
+    padding-right: 1rem; /* makes the loop seamless */
+    width: max-content;
+    animation: cc-scroll 30s linear infinite;
+}
+
+.cc-marquee:hover .cc-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes cc-scroll {
+    to {
+        transform: translateX(-50%);
+    }
+    /* list is written twice */
+}
+
+.cc-skill-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--cc-border);
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(108, 76, 241, 0.08);
+}
+
+    .cc-skill-pill::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--cc-gradient);
+    }
+
+/* ---------- 7. Sections ---------- */
+.cc-section {
+    padding: 4rem 0;
+}
+
+.cc-section-title {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800;
+}
+
+.cc-step-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #fff;
+    background: var(--cc-gradient);
+    box-shadow: 0 8px 18px rgba(108, 76, 241, 0.3);
+    margin-bottom: 1rem;
+}
+
+.cc-feature-icon {
+    font-size: 1.6rem;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--cc-lavender);
+    margin-bottom: 1rem;
+}
+
+/* ---------- 8. Call-to-action box ---------- */
+.cc-cta {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 3.5rem 2rem;
+    background: var(--cc-gradient);
+    color: #fff;
+}
+
+    .cc-cta h2 {
+        color: #fff;
+    }
+
+    .cc-cta::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        top: -120px;
+        right: -80px;
+    }
+
+    .cc-cta .btn-light {
+        border-radius: 999px;
+        font-weight: 700;
+        padding: 0.7rem 1.6rem;
+        color: var(--cc-primary);
+    }
+
+/* ---------- 9. Scroll reveal ---------- */
+/* only hidden when JavaScript is on (cc-js class), so content never disappears */
+.cc-js .cc-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+    .cc-js .cc-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+
+.cc-delay-1 {
+    transition-delay: 0.1s;
+}
+
+.cc-delay-2 {
+    transition-delay: 0.2s;
+}
+
+.cc-delay-3 {
+    transition-delay: 0.3s;
+}
+
+/* ---------- 10. Login & Register pages ---------- */
+.cc-auth {
+    position: relative;
+    isolation: isolate;
+    padding: 2rem 0 3rem;
+}
+
+.cc-auth-card {
+    max-width: 980px;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 24px 60px rgba(108, 76, 241, 0.15);
+}
+
+.cc-auth-side {
+    position: relative;
+    overflow: hidden;
+    align-items: center;
+    padding: 3rem 2.5rem;
+    background: var(--cc-gradient);
+    color: #fff;
+}
+
+    .cc-auth-side h2 {
+        color: #fff;
+        font-weight: 800;
+        font-size: 2rem;
+    }
+
+    .cc-auth-side p {
+        opacity: 0.85;
+    }
+
+.cc-auth-points {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+}
+
+    .cc-auth-points li {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.75rem;
+        font-weight: 500;
+    }
+
+        /* tick mark circle before each point */
+        .cc-auth-points li::before {
+            content: "\2713";
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+/* floating glass shapes on the gradient panel */
+.cc-auth-shape {
+    position: absolute;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    animation: cc-float 7s ease-in-out infinite;
+}
+
+    .cc-auth-shape.s1 {
+        width: 120px;
+        height: 120px;
+        bottom: -30px;
+        right: -30px;
+        rotate: 18deg;
+    }
+
+    .cc-auth-shape.s2 {
+        width: 70px;
+        height: 70px;
+        top: 30px;
+        right: 40px;
+        border-radius: 50%;
+        animation-delay: -3s;
+    }
+
+/* password box with Show/Hide button inside */
+.cc-password {
+    position: relative;
+}
+
+    .cc-password .form-control {
+        padding-right: 4.5rem;
+    }
+
+.cc-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.6rem;
+    transform: translateY(-50%);
+    border: none;
+    background: var(--cc-lavender);
+    color: var(--cc-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+.cc-alert-info {
+    background: var(--cc-lavender);
+    color: var(--cc-primary);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+}
+
+/* red border on a field that failed validation */
+.input-validation-error {
+    border-color: var(--cc-danger) !important;
+}
+
+/* ---------- 11. Dashboard ---------- */
+.cc-dash {
+    position: relative;
+    isolation: isolate;
+    padding-top: 1rem;
+}
+
+/* counter cards */
+.cc-stat {
+    position: relative;
+    overflow: hidden;
+}
+
+    .cc-stat::after {
+        content: "";
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--cc-lavender);
+        right: -40px;
+        top: -40px;
+        z-index: 0;
+    }
+
+    .cc-stat > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.cc-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    background: var(--cc-gradient);
+    box-shadow: 0 8px 18px rgba(108, 76, 241, 0.25);
+    margin-bottom: 1rem;
+}
+
+    .cc-stat-icon.blue {
+        background: linear-gradient(135deg, #4F8BFF, #22C55E);
+    }
+
+    .cc-stat-icon.pink {
+        background: linear-gradient(135deg, #FF8FC7, #6C4CF1);
+    }
+
+    .cc-stat-icon.amber {
+        background: linear-gradient(135deg, #F59E0B, #FF8FC7);
+    }
+
+.cc-stat-value {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+}
+
+.cc-stat-label {
+    color: var(--cc-muted);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* status pills: Open / In Progress / Completed */
+.cc-pill {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.cc-pill-open {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803D;
+}
+
+.cc-pill-inprogress {
+    background: rgba(245, 158, 11, 0.15);
+    color: #B45309;
+}
+
+.cc-pill-completed {
+    background: var(--cc-lavender);
+    color: var(--cc-primary);
+}
+
+/* pending request rows */
+.cc-request-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--cc-border);
+}
+
+    .cc-request-item:last-child {
+        border-bottom: none;
+    }
+
+    .cc-request-item .cc-avatar {
+        margin-left: 0;
+        flex-shrink: 0;
+    }
+
+/* recent activity timeline */
+.cc-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+    .cc-timeline li {
+        position: relative;
+        padding: 0 0 1.1rem 1.5rem;
+    }
+
+        .cc-timeline li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.35rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cc-gradient);
+            box-shadow: 0 0 0 4px var(--cc-lavender);
+        }
+
+        .cc-timeline li::after {
+            content: "";
+            position: absolute;
+            left: 4px;
+            top: 1.2rem;
+            bottom: 0;
+            width: 2px;
+            background: var(--cc-border);
+        }
+
+        .cc-timeline li:last-child {
+            padding-bottom: 0;
+        }
+
+            .cc-timeline li:last-child::after {
+                display: none;
+            }
+
+/* ---------- 12. Profile page ---------- */
+.cc-profile-card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* gradient band at the top of the card */
+.cc-profile-cover {
+    height: 110px;
+    margin: 0 -1.5rem;
+    background: var(--cc-gradient);
+}
+
+/* big round avatar overlapping the cover */
+.cc-profile-avatar {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin: -55px auto 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #fff;
+    background: var(--cc-gradient);
+    border: 5px solid #fff;
+    box-shadow: var(--cc-shadow);
+}
+
+/* skill pill with its level */
+.cc-skill-level {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    margin: 0 0.5rem 0.6rem 0;
+    background: var(--cc-lavender);
+    color: var(--cc-primary);
+}
+
+    .cc-skill-level small {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.1rem 0.5rem;
+        border-radius: 999px;
+        background: #fff;
+    }
+
+.cc-level-intermediate {
+    background: rgba(79, 139, 255, 0.14);
+    color: #1D4ED8;
+}
+
+.cc-level-advanced {
+    background: rgba(34, 197, 94, 0.14);
+    color: #15803D;
+}
+
+.cc-alert-success {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803D;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: var(--cc-radius-sm);
+}
+
+/* ---------- 13. Skill picker (Edit profile) ---------- */
+.cc-skill-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.75rem;
+}
+
+.cc-skill-option {
+    position: relative;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-sm);
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+    .cc-skill-option:hover {
+        border-color: var(--cc-primary);
+    }
+
+/* hide the real checkbox; the label acts as the button */
+.cc-skill-check {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cc-skill-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    /* empty tick box before the name */
+    .cc-skill-chip::before {
+        content: "";
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        border-radius: 6px;
+        border: 2px solid var(--cc-border);
+        display: grid;
+        place-items: center;
+        font-size: 0.75rem;
+        color: #fff;
+        transition: all 0.2s;
+    }
+
+/* level dropdown hidden until the skill is ticked */
+.cc-skill-level-select {
+    display: none;
+    margin-top: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+/* when ticked: purple border, gradient tick, show level */
+.cc-skill-option:has(.cc-skill-check:checked) {
+    border-color: var(--cc-primary);
+    background: #FBFAFF;
+    box-shadow: 0 6px 16px rgba(108, 76, 241, 0.15);
+}
+
+    .cc-skill-option:has(.cc-skill-check:checked) .cc-skill-chip::before {
+        content: "\2713";
+        background: var(--cc-gradient);
+        border-color: transparent;
+    }
+
+    .cc-skill-option:has(.cc-skill-check:checked) .cc-skill-level-select {
+        display: block;
+    }
+
+/* keyboard users see where they are */
+.cc-skill-option:has(.cc-skill-check:focus-visible) {
+    outline: 3px solid rgba(108, 76, 241, 0.35);
+    outline-offset: 2px;
+}
+
+/* ---------- 14. Projects: explore, create, details ---------- */
+.cc-title-link {
+    color: inherit;
+}
+
+    .cc-title-link:hover {
+        color: var(--cc-primary);
+    }
+
+.cc-filter-bar .form-control,
+.cc-filter-bar .form-select {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+/* "nothing found" box */
+.cc-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+}
+
+.cc-empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}
+
+/* purple team-size slider */
+.cc-range {
+    accent-color: var(--cc-primary);
+}
+
+/* preview card stays visible while scrolling the form */
+.cc-preview-wrap {
+    position: sticky;
+    top: 100px;
+}
+
+/* keep line breaks the student typed in the description */
+.cc-prewrap {
+    white-space: pre-line;
+}
+
+.cc-detail-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 800;
+}
+
+/* team member rows on the details page */
+.cc-member {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--cc-border);
+}
+
+    .cc-member:last-of-type {
+        border-bottom: none;
+    }
+
+    .cc-member .cc-avatar {
+        margin-left: 0;
+        flex-shrink: 0;
+    }
+
+    .cc-member a {
+        color: var(--cc-ink);
+        font-weight: 600;
+    }
+
+        .cc-member a:hover {
+            color: var(--cc-primary);
+        }
+
+.cc-spots {
+    font-weight: 600;
+    color: var(--cc-success);
+}
+
+/* ---------- 15. Find teammates (skill matching) ---------- */
+.cc-match-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+/* circular progress ring: --pct is set on each card (0 to 100) */
+.cc-match-ring {
+    --pct: 0;
+    position: relative;
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient( var(--cc-primary) 0%, var(--cc-blue) calc(var(--pct) * 1%), var(--cc-lavender) calc(var(--pct) * 1%) );
+    box-shadow: 0 8px 20px rgba(108, 76, 241, 0.18);
+}
+
+    /* white circle in the middle makes it a ring */
+    .cc-match-ring::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 50%;
+        background: #fff;
+    }
+
+    .cc-match-ring span {
+        position: relative;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--cc-ink);
+    }
+
+.cc-top-match {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--cc-gradient);
+    box-shadow: 0 4px 12px rgba(108, 76, 241, 0.3);
+}
+
+.cc-badge-muted {
+    background: #F1F0F7;
+    color: var(--cc-muted);
+}
+
+/* ---------- 16. Join requests ---------- */
+.cc-pill-rejected {
+    background: rgba(239, 68, 68, 0.12);
+    color: #B91C1C;
+}
+
+.cc-alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: #B91C1C;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--cc-radius-sm);
+}
+
+/* pill-shaped tabs: Received / Sent */
+.cc-tabs {
+    display: inline-flex;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--cc-border);
+}
+
+    .cc-tabs .nav-link {
+        border: none;
+        background: none;
+        border-radius: 999px;
+        padding: 0.5rem 1.2rem;
+        font-weight: 600;
+        color: var(--cc-ink);
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+        .cc-tabs .nav-link.active {
+            background: var(--cc-gradient);
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(108, 76, 241, 0.3);
+        }
+
+/* small number bubble inside a tab */
+.cc-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 0.4rem;
+    margin-left: 0.35rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: rgba(108, 76, 241, 0.12);
+}
+
+.cc-tabs .nav-link.active .cc-count {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.cc-request-card .cc-avatar {
+    margin-left: 0;
+    flex-shrink: 0;
+}
+
+/* the student's message, shown like a quote */
+.cc-quote {
+    margin: 0.6rem 0 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid var(--cc-primary);
+    border-radius: 0 var(--cc-radius-sm) var(--cc-radius-sm) 0;
+    background: var(--cc-lavender);
+    color: var(--cc-ink);
+    font-size: 0.9rem;
+}
+
+/* join form inside the project header */
+.cc-join-form {
+    border-top: 1px solid var(--cc-border);
+    padding-top: 1.25rem;
+}
+
+/* ---------- 17. Milestones ---------- */
+
+/* bigger version of the match ring for the progress page */
+.cc-ring-lg {
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 1rem;
+}
+
+    .cc-ring-lg::before {
+        inset: 12px;
+    }
+
+    .cc-ring-lg span {
+        font-size: 2rem;
+    }
+
+.cc-milestones {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.cc-milestone {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--cc-border);
+}
+
+    .cc-milestone:last-child {
+        border-bottom: none;
+    }
+
+.cc-milestone-title {
+    font-weight: 600;
+}
+
+/* round tick button */
+.cc-check {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2px solid var(--cc-border);
+    background: #fff;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+    .cc-check:hover {
+        border-color: var(--cc-primary);
+        transform: scale(1.08);
+    }
+
+/* completed milestone: gradient tick + strike-through title */
+.cc-milestone.is-done .cc-check {
+    background: var(--cc-gradient);
+    border-color: transparent;
+}
+
+    .cc-milestone.is-done .cc-check::after {
+        content: "\2713";
+    }
+
+.cc-milestone.is-done .cc-milestone-title {
+    text-decoration: line-through;
+    color: var(--cc-muted);
+}
+
+.cc-overdue {
+    color: var(--cc-danger);
+    font-weight: 600;
+}
+
+/* small delete (x) button */
+.cc-icon-btn {
+    border: none;
+    background: transparent;
+    color: var(--cc-muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+}
+
+    .cc-icon-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--cc-danger);
+    }
+
+/* "all milestones done" hint */
+.cc-hint {
+    padding: 0.9rem;
+    border: 1px dashed rgba(34, 197, 94, 0.5);
+    border-radius: var(--cc-radius-sm);
+    background: rgba(34, 197, 94, 0.1);
+}
+
+/* ---------- 18. Dashboard buttons ---------- */
+button.cc-mini-btn {
+    cursor: pointer;
+}
+
+    button.cc-mini-btn:hover {
+        filter: brightness(0.95);
+    }
+/* ---------- 19. 404 / error pages ---------- */
+.cc-narrow {
+    max-width: 640px;
+}
+
+.cc-404 {
+    font-size: clamp(5rem, 14vw, 9rem);
+    font-weight: 800;
+    line-height: 1;
+    display: inline-block;
+    animation: cc-float 6s ease-in-out infinite;
+}

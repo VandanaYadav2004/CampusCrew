@@ -1,0 +1,99 @@
+﻿@*
+    CampusCrew - Register page
+    Location : Views/Account/Register.cshtml
+*@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<section class="cc-auth">
+    <div class="cc-blob cc-blob-2"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <div class="cc-auth-card cc-reveal">
+        <div class="row g-0">
+
+            <!-- Left: gradient panel (desktop only) -->
+            <div class="col-lg-5 cc-auth-side d-none d-lg-flex">
+                <div>
+                    <h2>Find your crew.</h2>
+                    <p>Create your free student profile and start building real projects with the right teammates.</p>
+                    <ul class="cc-auth-points">
+                        <li>Show your technical skills</li>
+                        <li>Post your project ideas</li>
+                        <li>Get matched with teammates</li>
+                    </ul>
+                </div>
+                <span class="cc-auth-shape s1"></span>
+                <span class="cc-auth-shape s2"></span>
+            </div>
+
+            <!-- Right: the form -->
+            <div class="col-lg-7 p-4 p-md-5">
+                <h3 class="mb-1">Create your account</h3>
+                <p class="text-muted mb-4">
+                    Already have an account? <a asp-action="Login">Log in</a>
+                </p>
+
+                @if (TempData["Info"] != null)
+                {
+                    <div class="alert cc-alert-info">@TempData["Info"]</div>
+                }
+
+                <form asp-action="Register" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="e.g. Riya Sharma" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="you@college.edu" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="College" class="form-label"></label>
+                            <input asp-for="College" class="form-control" placeholder="Your college name" />
+                            <span asp-validation-for="College" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Course" class="form-label"></label>
+                            <input asp-for="Course" class="form-control" placeholder="e.g. MCA" />
+                            <span asp-validation-for="Course" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <div class="cc-password">
+                            <input asp-for="Password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password" />
+                            <button type="button" class="cc-password-toggle" data-toggle-password="Password" aria-label="Show password">Show</button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <div class="cc-password">
+                            <input asp-for="ConfirmPassword" class="form-control" placeholder="Type the password again" autocomplete="new-password" />
+                            <button type="button" class="cc-password-toggle" data-toggle-password="ConfirmPassword" aria-label="Show password">Show</button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-cc-primary w-100">Create account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

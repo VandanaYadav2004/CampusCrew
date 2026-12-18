@@ -1,0 +1,219 @@
+﻿@*
+    CampusCrew - Home page
+    Location : Views/Home/Index.cshtml
+    Purpose  : Landing page - hero with 3D card stack, skill strip,
+               how it works, features and call-to-action.
+*@
+@{
+    ViewData["Title"] = "Home";
+
+    // C# list used to build the moving skill strip with a loop
+    var skills = new[]
+    {
+        "C#", "ASP.NET Core", "SQL Server", "JavaScript", "React", "Python",
+        "UI/UX Design", "Java", "Flutter", "Machine Learning", "Figma", "Node.js"
+    };
+}
+
+<!-- ================= HERO ================= -->
+<section class="cc-hero" data-parallax>
+
+    <!-- background blobs; data-depth = how far each moves with the mouse -->
+    <div class="cc-blob cc-blob-1" data-depth="40"></div>
+    <div class="cc-blob cc-blob-2" data-depth="-30"></div>
+    <div class="cc-blob cc-blob-3" data-depth="20"></div>
+
+    <div class="row align-items-center g-5">
+
+        <!-- Left: text -->
+        <div class="col-lg-6 cc-reveal">
+            <span class="cc-eyebrow">
+                <span class="cc-eyebrow-dot"></span> Built for college students
+            </span>
+
+            <h1 class="cc-hero-title mt-3">
+                Where student ideas become <span class="cc-gradient-text">projects</span>
+            </h1>
+
+            <p class="cc-hero-lead mt-3">
+                Share your project idea, find teammates whose skills match what you need,
+                and track your progress together, all in one place.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                <a class="btn btn-cc-primary btn-lg" asp-controller="Account" asp-action="Register">Get Started</a>
+                <a class="btn btn-cc-outline btn-lg" asp-controller="Projects" asp-action="Index">Explore Projects</a>
+            </div>
+
+            <div class="mt-4">
+                <span class="cc-badge">Skill-based matching</span>
+                <span class="cc-badge">Join requests</span>
+                <span class="cc-badge">Progress tracking</span>
+            </div>
+        </div>
+
+        <!-- Right: 3D floating card stack (desktop only) -->
+        <div class="col-lg-6 d-none d-lg-block">
+            <div class="cc-scene">
+                <div class="cc-stack">
+
+                    <!-- Back card: join request -->
+                    <div class="cc-glass cc-float-card card-back">
+                        <p class="small text-muted mb-2">New join request</p>
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span class="cc-avatar a2">RS</span>
+                            <div>
+                                <div class="fw-semibold small">Riya Sharma</div>
+                                <div class="small text-muted">UI/UX Designer</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="cc-mini-btn cc-mini-accept">Accept</span>
+                            <span class="cc-mini-btn">Reject</span>
+                        </div>
+                    </div>
+
+                    <!-- Main card: a project -->
+                    <div class="cc-glass cc-float-card card-main">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="cc-badge mb-0">Web App</span>
+                            <span class="cc-status-open">&#9679; Open</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Campus Canteen Pre-order App</h6>
+                        <p class="small text-muted mb-3">Looking for 2 teammates</p>
+                        <div class="mb-3">
+                            <span class="cc-badge">C#</span>
+                            <span class="cc-badge">SQL</span>
+                            <span class="cc-badge cc-badge-match">UI/UX</span>
+                            <span class="cc-badge cc-badge-match">JavaScript</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Progress</span>
+                            <span class="fw-semibold">60%</span>
+                        </div>
+                        <div class="cc-progress">
+                            <div class="cc-progress-bar" data-progress="60"></div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between mt-3">
+                            <div class="cc-avatars">
+                                <span class="cc-avatar">AM</span>
+                                <span class="cc-avatar a2">RS</span>
+                            </div>
+                            <span class="small text-muted">2 of 4 members</span>
+                        </div>
+                    </div>
+
+                    <!-- Front card: skill match -->
+                    <div class="cc-glass cc-float-card card-front">
+                        <p class="small text-muted mb-1">Skill match</p>
+                        <div class="d-flex align-items-end gap-2 mb-2">
+                            <span class="cc-match-value cc-gradient-text">50%</span>
+                            <span class="small text-muted">2 of 4 skills</span>
+                        </div>
+                        <span class="cc-badge cc-badge-match">UI/UX</span>
+                        <span class="cc-badge cc-badge-match">JavaScript</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= MOVING SKILL STRIP ================= -->
+<section class="pb-4 cc-reveal">
+    <p class="text-center text-muted fw-semibold mb-3">Find teammates across every skill</p>
+    <div class="cc-marquee">
+        <div class="cc-marquee-track">
+            @foreach (var skill in skills)
+            {
+                <span class="cc-skill-pill">@skill</span>
+            }
+            @* same list again so the loop has no gap; hidden from screen readers *@
+            @foreach (var skill in skills)
+            {
+                <span class="cc-skill-pill" aria-hidden="true">@skill</span>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="cc-section">
+    <div class="text-center mb-5 cc-reveal">
+        <h2 class="cc-section-title">How <span class="cc-gradient-text">CampusCrew</span> works</h2>
+        <p class="text-muted">From idea to team in three simple steps</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4 cc-reveal cc-delay-1">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-step-num">1</div>
+                <h5>Create your profile</h5>
+                <p class="text-muted mb-0">Add your college, course and the technical skills you are good at.</p>
+            </div>
+        </div>
+        <div class="col-md-4 cc-reveal cc-delay-2">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-step-num">2</div>
+                <h5>Post or join a project</h5>
+                <p class="text-muted mb-0">Share your idea with the skills you need, or request to join someone else's.</p>
+            </div>
+        </div>
+        <div class="col-md-4 cc-reveal cc-delay-3">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-step-num">3</div>
+                <h5>Build together</h5>
+                <p class="text-muted mb-0">Accept teammates, set milestones and watch your progress grow.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="cc-section pt-0">
+    <div class="text-center mb-5 cc-reveal">
+        <h2 class="cc-section-title">Everything your team needs</h2>
+        <p class="text-muted">Simple tools that help students build real projects</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3 cc-reveal cc-delay-1">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-feature-icon">&#127919;</div>
+                <h5>Skill matching</h5>
+                <p class="text-muted mb-0">See which students have the skills your project needs, ranked by match.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 cc-reveal cc-delay-2">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-feature-icon">&#129309;</div>
+                <h5>Join requests</h5>
+                <p class="text-muted mb-0">Students request to join, and project owners accept or reject.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 cc-reveal cc-delay-3">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-feature-icon">&#128200;</div>
+                <h5>Progress tracking</h5>
+                <p class="text-muted mb-0">Add milestones and see your project's completion percentage.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3 cc-reveal cc-delay-3">
+            <div class="cc-card cc-tilt h-100" data-tilt>
+                <div class="cc-feature-icon">&#128202;</div>
+                <h5>Personal dashboard</h5>
+                <p class="text-muted mb-0">Your projects, joined teams and requests in one view.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CALL TO ACTION ================= -->
+<section class="cc-section pt-0 cc-reveal">
+    <div class="cc-cta text-center">
+        <h2 class="cc-section-title mb-3">Have an idea? Find your crew.</h2>
+        <p class="mb-4 opacity-75">Create your free profile and post your first project today.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Get Started</a>
+    </div>
+</section>

@@ -1,0 +1,150 @@
+﻿@*
+    CampusCrew - Join requests (Received + Sent tabs)
+    Location : Views/Requests/Index.cshtml
+*@
+@model RequestsViewModel
+@{
+    ViewData["Title"] = "Requests";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <div class="mb-4 cc-reveal">
+        <p class="text-muted mb-1">Teamwork</p>
+        <h1 class="fw-bold mb-0">Join <span class="cc-gradient-text">requests</span></h1>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert cc-alert-success mb-4">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert cc-alert-error mb-4">@TempData["Error"]</div>
+    }
+
+    <!-- ===== Tabs ===== -->
+    <ul class="nav cc-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#received"
+                    type="button" role="tab" aria-controls="received" aria-selected="true">
+                Received <span class="cc-count">@Model.PendingReceivedCount</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#sent"
+                    type="button" role="tab" aria-controls="sent" aria-selected="false">
+                Sent <span class="cc-count">@Model.PendingSentCount</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- ===== RECEIVED: requests for my projects ===== -->
+        <div class="tab-pane fade show active" id="received" role="tabpanel">
+            @if (Model.Received.Count == 0)
+            {
+                <div class="cc-card cc-empty">
+                    <div class="cc-empty-icon">&#128233;</div>
+                    <h5>No requests yet</h5>
+                    <p class="text-muted mb-0">When students ask to join your projects, their requests will appear here.</p>
+                </div>
+            }
+
+            @foreach (var request in Model.Received)
+            {
+                <div class="cc-card cc-request-card mb-3">
+                    <div class="d-flex flex-wrap gap-3 align-items-start">
+                        <span class="cc-avatar a2">@request.Initials</span>
+
+                        <div class="flex-grow-1">
+                            <div>
+                                <a class="fw-semibold" asp-controller="Profile" asp-action="Index" asp-route-id="@request.PersonId">@request.PersonName</a>
+                                wants to join
+                                <a class="fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@request.ProjectId">@request.ProjectTitle</a>
+                            </div>
+                            <div class="small text-muted mb-2">@request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</div>
+
+                            @if (request.MatchingSkills.Count > 0)
+                            {
+                                <div>
+                                    @foreach (var skill in request.MatchingSkills)
+                                    {
+                                        <span class="cc-badge cc-badge-match">&#10003; @skill</span>
+                                    }
+                                </div>
+                            }
+
+                            @if (request.Message != null)
+                            {
+                                <blockquote class="cc-quote">@request.Message</blockquote>
+                            }
+                        </div>
+
+                        <div class="d-flex gap-2 align-items-center">
+                            @if (request.Status == "Pending")
+                            {
+                                <form asp-action="Accept" asp-route-id="@request.RequestId" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-cc-primary btn-sm">Accept</button>
+                                </form>
+                                <form asp-action="Reject" asp-route-id="@request.RequestId" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-cc-outline btn-sm">Reject</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="cc-pill @request.StatusClass">@request.Status</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ===== SENT: requests I sent ===== -->
+        <div class="tab-pane fade" id="sent" role="tabpanel">
+            @if (Model.Sent.Count == 0)
+            {
+                <div class="cc-card cc-empty">
+                    <div class="cc-empty-icon">&#128640;</div>
+                    <h5>You have not sent any requests</h5>
+                    <p class="text-muted">Find a project you like and ask to join the team.</p>
+                    <a class="btn btn-cc-primary" asp-controller="Projects" asp-action="Index">Explore projects</a>
+                </div>
+            }
+
+            @foreach (var request in Model.Sent)
+            {
+                <div class="cc-card cc-request-card mb-3">
+                    <div class="d-flex flex-wrap gap-3 align-items-start">
+                        <span class="cc-avatar a3">@request.Initials</span>
+
+                        <div class="flex-grow-1">
+                            <div>
+                                You asked to join
+                                <a class="fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@request.ProjectId">@request.ProjectTitle</a>
+                            </div>
+                            <div class="small text-muted">
+                                Owner: @request.PersonName &middot; sent @request.RequestedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                @if (request.RespondedAt != null)
+                                {
+                                    <span>&middot; replied @request.RespondedAt.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+                                }
+                            </div>
+
+                            @if (request.Message != null)
+                            {
+                                <blockquote class="cc-quote">@request.Message</blockquote>
+                            }
+                        </div>
+
+                        <span class="cc-pill @request.StatusClass">@request.Status</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

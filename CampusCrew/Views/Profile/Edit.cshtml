@@ -1,0 +1,128 @@
+﻿@*
+    CampusCrew - Edit profile + choose skills
+    Location : Views/Profile/Edit.cshtml
+*@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Edit profile";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 cc-reveal">
+        <div>
+            <p class="text-muted mb-1">My profile</p>
+            <h1 class="fw-bold mb-0">Edit your profile</h1>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+        <div class="row g-4">
+
+            <!-- ===== Left: personal details ===== -->
+            <div class="col-lg-5">
+                <div class="cc-card cc-reveal">
+                    <h5 class="mb-3">Personal details</h5>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-7">
+                            <label asp-for="College" class="form-label"></label>
+                            <input asp-for="College" class="form-control" />
+                            <span asp-validation-for="College" class="text-danger small"></span>
+                        </div>
+                        <div class="col-5">
+                            <label asp-for="Course" class="form-label"></label>
+                            <input asp-for="Course" class="form-control" />
+                            <span asp-validation-for="Course" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="YearOfStudy" class="form-label"></label>
+                        <select asp-for="YearOfStudy" class="form-select">
+                            <option value="">Select year</option>
+                            <option value="1">1st year</option>
+                            <option value="2">2nd year</option>
+                            <option value="3">3rd year</option>
+                            <option value="4">4th year</option>
+                            <option value="5">5th year</option>
+                            <option value="6">6th year</option>
+                        </select>
+                        <span asp-validation-for="YearOfStudy" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Bio" class="form-label"></label>
+                        <textarea asp-for="Bio" class="form-control" rows="3"
+                                  placeholder="A short line about you, e.g. MCA student who loves building web apps"></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Interests" class="form-label"></label>
+                        <input asp-for="Interests" class="form-control" placeholder="e.g. Web development, UI design, Cloud" />
+                        <span asp-validation-for="Interests" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GitHubUrl" class="form-label"></label>
+                        <input asp-for="GitHubUrl" class="form-control" placeholder="https://github.com/your-name" />
+                        <span asp-validation-for="GitHubUrl" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-0">
+                        <label asp-for="LinkedInUrl" class="form-label"></label>
+                        <input asp-for="LinkedInUrl" class="form-control" placeholder="https://www.linkedin.com/in/your-name" />
+                        <span asp-validation-for="LinkedInUrl" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Right: skills picker ===== -->
+            <div class="col-lg-7">
+                <div class="cc-card cc-reveal">
+                    <h5 class="mb-1">Your skills</h5>
+                    <p class="text-muted small mb-3">Click a skill to add it, then choose your level. These skills are used to match you with projects.</p>
+
+                    <div class="cc-skill-picker">
+                        @for (int i = 0; i < Model.Skills.Count; i++)
+                        {
+                            <div class="cc-skill-option">
+                                <input type="hidden" asp-for="Skills[i].SkillId" />
+                                <input type="hidden" asp-for="Skills[i].Name" />
+                                <input asp-for="Skills[i].IsSelected" class="cc-skill-check" />
+                                <label asp-for="Skills[i].IsSelected" class="cc-skill-chip">@Model.Skills[i].Name</label>
+
+                                <select asp-for="Skills[i].Level" class="form-select form-select-sm cc-skill-level-select"
+                                        aria-label="Level for @Model.Skills[i].Name">
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                    <option value="Advanced">Advanced</option>
+                                </select>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a class="btn btn-cc-outline" asp-action="Index">Cancel</a>
+                    <button type="submit" class="btn btn-cc-primary">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

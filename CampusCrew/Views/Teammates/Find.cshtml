@@ -1,0 +1,109 @@
+﻿@*
+    CampusCrew - Find teammates (skill matching results)
+    Location : Views/Teammates/Find.cshtml
+*@
+@model FindTeammatesViewModel
+@{
+    ViewData["Title"] = "Find teammates";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-2"></div>
+
+    <!-- ===== Header ===== -->
+    <div class="mb-4 cc-reveal">
+        <a class="small fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">&larr; Back to project</a>
+        <h1 class="fw-bold mt-2 mb-1">Find <span class="cc-gradient-text">teammates</span></h1>
+        <p class="text-muted mb-0">
+            for <strong>@Model.ProjectTitle</strong> &middot;
+            @Model.SpotsLeft @(Model.SpotsLeft == 1 ? "spot" : "spots") left
+        </p>
+    </div>
+
+    <!-- ===== What we are matching on ===== -->
+    <div class="cc-glass p-4 mb-4 cc-reveal">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-7">
+                <p class="small text-muted fw-semibold mb-2">SKILLS THIS PROJECT NEEDS</p>
+                @foreach (var skill in Model.RequiredSkills)
+                {
+                    <span class="cc-badge">@skill</span>
+                }
+            </div>
+            <div class="col-lg-5">
+                <p class="small text-muted mb-0">
+                    <strong>How matching works:</strong> students are ranked by how many of these skills they have,
+                    then by their skill level. Match % = matched skills &divide; required skills.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Results ===== -->
+    <p class="text-muted mb-3">
+        @Model.Matches.Count @(Model.Matches.Count == 1 ? "student matches" : "students match") this project
+    </p>
+
+    @if (Model.Matches.Count == 0)
+    {
+        <div class="cc-card cc-empty cc-reveal">
+            <div class="cc-empty-icon">&#129309;</div>
+            <h5>No matching students yet</h5>
+            <p class="text-muted mb-0">No other student has added these skills to their profile yet. Check again later.</p>
+        </div>
+    }
+    else
+    {
+        @for (int i = 0; i < Model.Matches.Count; i++)
+        {
+            var match = Model.Matches[i];
+
+            <div class="cc-card cc-tilt mb-3 cc-reveal" data-tilt>
+                <div class="cc-match-card">
+
+                    <!-- circular match % -->
+                    <div class="cc-match-ring" style="--pct: @match.MatchPercent"
+                         role="img" aria-label="@match.MatchPercent percent match">
+                        <span>@match.MatchPercent%</span>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h5 class="mb-0">@match.FullName</h5>
+                            @if (i == 0)
+                            {
+                                <span class="cc-top-match">Top match</span>
+                            }
+                        </div>
+                        <p class="small text-muted mb-2">
+                            @match.Course &middot; @match.College &middot;
+                            @match.MatchedSkills.Count of @match.RequiredCount needed skills
+                        </p>
+
+                        <div class="mb-1">
+                            @foreach (var skill in match.MatchedSkills)
+                            {
+                                <span class="cc-badge cc-badge-match">&#10003; @skill.Name &middot; @skill.Level</span>
+                            }
+                        </div>
+
+                        @if (match.OtherSkills.Count > 0)
+                        {
+                            <div>
+                                @foreach (var other in match.OtherSkills)
+                                {
+                                    <span class="cc-badge cc-badge-muted">@other</span>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div>
+                        <a class="btn btn-cc-outline btn-sm" asp-controller="Profile" asp-action="Index" asp-route-id="@match.UserId">View profile</a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</section>

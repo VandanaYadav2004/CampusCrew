@@ -1,0 +1,138 @@
+﻿@*
+    CampusCrew - Project milestones + progress
+    Location : Views/Milestones/Index.cshtml
+*@
+@model ProgressViewModel
+@{
+    ViewData["Title"] = "Milestones";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <!-- ===== Header ===== -->
+    <div class="mb-4 cc-reveal">
+        <a class="small fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@Model.ProjectId">&larr; Back to project</a>
+        <h1 class="fw-bold mt-2 mb-1">Project <span class="cc-gradient-text">milestones</span></h1>
+        <p class="text-muted mb-0">for <strong>@Model.ProjectTitle</strong></p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert cc-alert-success mb-4">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert cc-alert-error mb-4">@TempData["Error"]</div>
+    }
+
+    <div class="row g-4">
+
+        <!-- ===== Left: progress ring + add form ===== -->
+        <div class="col-lg-4">
+            <div class="cc-glass p-4 text-center mb-4 cc-reveal">
+                <div class="cc-match-ring cc-ring-lg" style="--pct: @Model.Progress"
+                     role="img" aria-label="@Model.Progress percent complete">
+                    <span>@Model.Progress%</span>
+                </div>
+                <h5 class="mb-1">@Model.Done of @Model.Total completed</h5>
+                <p class="small text-muted mb-0">Progress = completed &divide; total milestones</p>
+
+                @if (Model.Total > 0 && Model.Progress == 100 && Model.Status != "Completed")
+                {
+                    <div class="cc-hint mt-3 text-start small">
+                        <strong>All milestones done! &#127881;</strong><br />
+                        @if (Model.IsOwner)
+                        {
+                            <a asp-controller="Projects" asp-action="Edit" asp-route-id="@Model.ProjectId">Mark the project as Completed &rarr;</a>
+                        }
+                        else
+                        {
+                            <span>The owner can now mark the project as Completed.</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="cc-card cc-reveal">
+                <h5 class="mb-3">Add a milestone</h5>
+                <form asp-action="Add" method="post" class="m-0">
+                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input id="title" name="title" class="form-control" maxlength="120" required
+                               placeholder="e.g. Design the database" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="dueDate" class="form-label">Due date (optional)</label>
+                        <input id="dueDate" name="dueDate" type="date" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-cc-primary w-100">+ Add milestone</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== Right: milestone checklist ===== -->
+        <div class="col-lg-8">
+            <div class="cc-card cc-reveal">
+                <h5 class="mb-2">Checklist</h5>
+
+                @if (Model.Total == 0)
+                {
+                    <div class="cc-empty py-4">
+                        <div class="cc-empty-icon">&#128204;</div>
+                        <h6>No milestones yet</h6>
+                        <p class="text-muted mb-0">Break your project into small steps, like "Design the database", "Build login page" or "Final testing".</p>
+                    </div>
+                }
+                else
+                {
+                    <ul class="cc-milestones">
+                        @foreach (var item in Model.Milestones)
+                        {
+                            <li class="cc-milestone @(item.IsCompleted ? "is-done" : "")">
+
+                                <!-- tick / untick -->
+                                <form asp-action="Toggle" asp-route-id="@item.MilestoneId" method="post" class="m-0">
+                                    <button type="submit" class="cc-check"
+                                            aria-label="@(item.IsCompleted ? "Mark as not done" : "Mark as done"): @item.Title"></button>
+                                </form>
+
+                                <div class="flex-grow-1">
+                                    <div class="cc-milestone-title">@item.Title</div>
+                                    <div class="small">
+                                        @if (item.IsCompleted && item.CompletedAt != null)
+                                        {
+                                            <span class="text-muted">Completed @item.CompletedAt.Value.ToLocalTime().ToString("dd MMM yyyy")</span>
+                                        }
+                                        else if (item.IsOverdue)
+                                        {
+                                            <span class="cc-overdue">Overdue &middot; was due @item.DueDate!.Value.ToString("dd MMM yyyy")</span>
+                                        }
+                                        else if (item.DueDate != null)
+                                        {
+                                            <span class="text-muted">Due @item.DueDate.Value.ToString("dd MMM yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No due date</span>
+                                        }
+                                    </div>
+                                </div>
+
+                                @if (Model.IsOwner)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@item.MilestoneId" method="post" class="m-0"
+                                          onsubmit="return confirm('Delete this milestone?');">
+                                        <button type="submit" class="cc-icon-btn" aria-label="Delete @item.Title">&times;</button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,189 @@
+﻿@*
+    CampusCrew - Student Dashboard (real data)
+    Location : Views/Dashboard/Index.cshtml
+*@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <!-- ===== Header ===== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 cc-reveal">
+        <div>
+            <p class="text-muted mb-1">Student dashboard</p>
+            <h1 class="fw-bold mb-0">Hi, @Model.StudentName &#128075;</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-cc-outline" asp-controller="Projects" asp-action="Index">Explore projects</a>
+            <a class="btn btn-cc-primary" asp-controller="Projects" asp-action="Create">+ Create project</a>
+        </div>
+    </div>
+
+    <!-- ===== Counter cards ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3 cc-reveal cc-delay-1">
+            <div class="cc-card cc-stat h-100">
+                <div class="cc-stat-icon">&#128193;</div>
+                <div class="cc-stat-value" data-count="@Model.MyProjectsCount">@Model.MyProjectsCount</div>
+                <div class="cc-stat-label">My projects</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 cc-reveal cc-delay-1">
+            <div class="cc-card cc-stat h-100">
+                <div class="cc-stat-icon blue">&#129309;</div>
+                <div class="cc-stat-value" data-count="@Model.JoinedProjectsCount">@Model.JoinedProjectsCount</div>
+                <div class="cc-stat-label">Joined projects</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 cc-reveal cc-delay-2">
+            <div class="cc-card cc-stat h-100">
+                <div class="cc-stat-icon pink">&#128233;</div>
+                <div class="cc-stat-value" data-count="@Model.PendingRequestsCount">@Model.PendingRequestsCount</div>
+                <div class="cc-stat-label">Pending requests</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 cc-reveal cc-delay-2">
+            <div class="cc-card cc-stat h-100">
+                <div class="cc-stat-icon amber">&#128200;</div>
+                <div class="cc-stat-value" data-count="@Model.AverageProgress" data-suffix="%">@Model.AverageProgress%</div>
+                <div class="cc-stat-label">Average progress</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ===== Left: projects ===== -->
+        <div class="col-lg-8">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 cc-reveal">
+                <h4 class="mb-0">My projects</h4>
+                <a class="small fw-semibold" asp-controller="Projects" asp-action="Create">+ New</a>
+            </div>
+
+            @if (Model.MyProjects.Count == 0)
+            {
+                <div class="cc-card cc-empty mb-4 cc-reveal">
+                    <div class="cc-empty-icon">&#128161;</div>
+                    <h6>You have not created a project yet</h6>
+                    <p class="text-muted">Share your idea and find teammates with the right skills.</p>
+                    <a class="btn btn-cc-primary" asp-controller="Projects" asp-action="Create">+ Create project</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3 mb-4">
+                    @foreach (var project in Model.MyProjects)
+                    {
+                        <div class="col-md-6 cc-reveal">
+                            <partial name="_ProjectCard" model="project" />
+                        </div>
+                    }
+                </div>
+            }
+
+            <h4 class="mb-3 cc-reveal">Joined projects</h4>
+            @if (Model.JoinedProjects.Count == 0)
+            {
+                <div class="cc-card cc-empty cc-reveal">
+                    <div class="cc-empty-icon">&#129309;</div>
+                    <h6>You have not joined a team yet</h6>
+                    <p class="text-muted">Explore projects and send a join request.</p>
+                    <a class="btn btn-cc-outline" asp-controller="Projects" asp-action="Index">Explore projects</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var project in Model.JoinedProjects)
+                    {
+                        <div class="col-md-6 cc-reveal">
+                            <partial name="_ProjectCard" model="project" />
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- ===== Right: requests + activity ===== -->
+        <div class="col-lg-4">
+
+            <div class="cc-glass p-4 mb-4 cc-reveal">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Pending requests</h5>
+                    <a class="small fw-semibold" asp-controller="Requests" asp-action="Index">View all</a>
+                </div>
+
+                @if (Model.PendingRequests.Count == 0)
+                {
+                    <p class="text-muted small mb-0 py-2">No pending requests right now.</p>
+                }
+
+                @foreach (var request in Model.PendingRequests)
+                {
+                    <div class="cc-request-item">
+                        <span class="cc-avatar @(request.Direction == "Received" ? "a2" : "a3")">@request.Initials</span>
+
+                        <div class="flex-grow-1">
+                            @if (request.Direction == "Received")
+                            {
+                                <div class="small">
+                                    <strong>@request.PersonName</strong> wants to join
+                                    <a class="fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@request.ProjectId">@request.ProjectTitle</a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="small">
+                                    You asked to join
+                                    <a class="fw-semibold" asp-controller="Projects" asp-action="Details" asp-route-id="@request.ProjectId">@request.ProjectTitle</a>
+                                </div>
+                            }
+                            <div class="small text-muted">@request.Detail</div>
+                        </div>
+
+                        @if (request.Direction == "Received")
+                        {
+                            <div class="d-flex flex-column gap-1">
+                                <form asp-controller="Requests" asp-action="Accept" asp-route-id="@request.RequestId" method="post" class="m-0">
+                                    <button type="submit" class="cc-mini-btn cc-mini-accept">Accept</button>
+                                </form>
+                                <form asp-controller="Requests" asp-action="Reject" asp-route-id="@request.RequestId" method="post" class="m-0">
+                                    <button type="submit" class="cc-mini-btn">Reject</button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="cc-pill cc-pill-inprogress">Pending</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="cc-card cc-reveal">
+                <h5 class="mb-3">Recent activity</h5>
+                @if (Model.RecentActivity.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No activity yet. Create or join a project to get started.</p>
+                }
+                else
+                {
+                    <ul class="cc-timeline">
+                        @foreach (var item in Model.RecentActivity)
+                        {
+                            <li>
+                                <div class="small">@item.Text</div>
+                                <div class="small text-muted">@item.TimeAgo</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</section>

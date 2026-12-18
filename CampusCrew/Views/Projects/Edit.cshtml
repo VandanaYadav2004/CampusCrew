@@ -1,0 +1,176 @@
+﻿@*
+    CampusCrew - Edit a project (owner only, with live preview)
+    Location : Views/Projects/Edit.cshtml
+*@
+@model ProjectEditViewModel
+@{
+    ViewData["Title"] = "Edit project";
+    int minTeam = Math.Max(2, Model.CurrentMembers);   // cannot go below current team
+    var statuses = new[] { "Open", "In Progress", "Completed" };
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-3"></div>
+
+    <div class="mb-4 cc-reveal">
+        <p class="text-muted mb-1">My project</p>
+        <h1 class="fw-bold mb-0">Edit <span class="cc-gradient-text">project</span></h1>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ===== Left: the form ===== -->
+        <div class="col-lg-7">
+            <form asp-action="Edit" asp-route-id="@Model.ProjectId" method="post" novalidate class="cc-card cc-reveal">
+                <input type="hidden" asp-for="ProjectId" />
+                <input type="hidden" asp-for="CurrentMembers" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                            <option value="">Choose a category</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select">
+                            @foreach (var status in statuses)
+                            {
+                                <option value="@status">@status</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TeamSize" class="form-label">
+                        Team size: <strong id="teamSizeValue">@Model.TeamSize</strong> students
+                    </label>
+                    <input asp-for="TeamSize" type="range" min="@minTeam" max="10" class="form-range cc-range mt-2" />
+                    @if (Model.CurrentMembers > 1)
+                    {
+                        <p class="small text-muted mb-0">Your team already has @Model.CurrentMembers members.</p>
+                    }
+                    <span asp-validation-for="TeamSize" class="text-danger small"></span>
+                </div>
+
+                <label class="form-label">Skills your project needs</label>
+                <span asp-validation-for="SelectedSkillIds" class="text-danger small d-block mb-2"></span>
+
+                <div class="cc-skill-picker mb-4">
+                    @foreach (var skill in Model.AllSkills)
+                    {
+                        var inputId = $"skill-{skill.SkillId}";
+                        bool isChecked = Model.SelectedSkillIds.Contains(skill.SkillId);
+
+                        <div class="cc-skill-option">
+                            <input type="checkbox" class="cc-skill-check" id="@inputId"
+                                   name="SelectedSkillIds" value="@skill.SkillId"
+                                   checked="@isChecked" data-skill-name="@skill.Name" />
+                            <label for="@inputId" class="cc-skill-chip">@skill.Name</label>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-2 justify-content-end">
+                    <a class="btn btn-cc-outline" asp-action="Details" asp-route-id="@Model.ProjectId">Cancel</a>
+                    <button type="submit" class="btn btn-cc-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ===== Right: live preview ===== -->
+        <div class="col-lg-5">
+            <div class="cc-preview-wrap cc-reveal">
+                <p class="small text-muted fw-semibold mb-2">LIVE PREVIEW</p>
+
+                <div class="cc-card cc-tilt" data-tilt>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="cc-badge mb-0" id="pvCategory">Category</span>
+                        <span class="cc-pill cc-pill-open" id="pvStatus">Open</span>
+                    </div>
+                    <h6 class="fw-bold mb-1" id="pvTitle">Your project title</h6>
+                    <p class="small text-muted mb-3">@Model.CurrentMembers of <span id="pvTeam">@Model.TeamSize</span> members</p>
+                    <div class="mb-3" id="pvSkills"></div>
+                </div>
+
+                <p class="small text-muted mt-3">This is how your project will appear on the Explore page.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // @@ts-nocheck
+        // Live preview: copies what you type into the preview card
+        (function () {
+            const title = document.getElementById('Title');
+            const category = document.getElementById('CategoryId');
+            const status = document.getElementById('Status');
+            const team = document.getElementById('TeamSize');
+
+            const pvTitle = document.getElementById('pvTitle');
+            const pvCategory = document.getElementById('pvCategory');
+            const pvStatus = document.getElementById('pvStatus');
+            const pvTeam = document.getElementById('pvTeam');
+            const pvSkills = document.getElementById('pvSkills');
+            const teamSizeValue = document.getElementById('teamSizeValue');
+
+            const statusClass = {
+                'Open': 'cc-pill-open',
+                'In Progress': 'cc-pill-inprogress',
+                'Completed': 'cc-pill-completed'
+            };
+
+            function updatePreview() {
+                pvTitle.textContent = title.value.trim() || 'Your project title';
+                pvCategory.textContent = category.value
+                    ? category.options[category.selectedIndex].text
+                    : 'Category';
+                pvStatus.textContent = status.value;
+                pvStatus.className = 'cc-pill ' + (statusClass[status.value] || 'cc-pill-open');
+                pvTeam.textContent = team.value;
+                teamSizeValue.textContent = team.value;
+
+                pvSkills.innerHTML = '';
+                const ticked = document.querySelectorAll('.cc-skill-check:checked');
+                if (ticked.length === 0) {
+                    pvSkills.innerHTML = '<span class="small text-muted">No skills selected yet</span>';
+                }
+                ticked.forEach(function (box) {
+                    const badge = document.createElement('span');
+                    badge.className = 'cc-badge';
+                    badge.textContent = box.dataset.skillName;
+                    pvSkills.appendChild(badge);
+                });
+            }
+
+            document.querySelectorAll('input, select, textarea').forEach(function (el) {
+                el.addEventListener('input', updatePreview);
+                el.addEventListener('change', updatePreview);
+            });
+
+            updatePreview();
+        })();
+    </script>
+}

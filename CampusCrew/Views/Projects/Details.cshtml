@@ -1,0 +1,188 @@
+﻿@*
+    CampusCrew - Project details
+    Location : Views/Projects/Details.cshtml
+*@
+@model ProjectDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var statusClass = Model.Status switch
+    {
+        "In Progress" => "cc-pill-inprogress",
+        "Completed" => "cc-pill-completed",
+        _ => "cc-pill-open"
+    };
+
+    // may this student send a join request right now?
+    bool canRequest = Model.IsLoggedIn && !Model.IsOwner && !Model.IsMember
+                      && !Model.HasPendingRequest && Model.SpotsLeft > 0
+                      && Model.Status != "Completed";
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-2"></div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert cc-alert-success mb-4">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert cc-alert-error mb-4">@TempData["Error"]</div>
+    }
+
+    <!-- ===== Header card ===== -->
+    <div class="cc-glass p-4 p-md-5 mb-4 cc-reveal">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-4">
+            <div class="flex-grow-1">
+                <div class="d-flex gap-2 mb-3">
+                    <span class="cc-badge mb-0">@Model.CategoryName</span>
+                    <span class="cc-pill @statusClass">@Model.Status</span>
+                </div>
+                <h1 class="cc-detail-title mb-2">@Model.Title</h1>
+                <p class="text-muted mb-0">
+                    Posted by
+                    <a class="fw-semibold" asp-controller="Profile" asp-action="Index" asp-route-id="@Model.OwnerId">@Model.OwnerName</a>
+                    &middot; @Model.CreatedAt.ToString("dd MMM yyyy")
+                </p>
+            </div>
+
+            <!-- action area depends on who is looking -->
+            <div class="text-lg-end">
+                @if (Model.IsOwner)
+                {
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <a class="btn btn-cc-outline" asp-action="Edit" asp-route-id="@Model.ProjectId">Edit project</a>
+                        <a class="btn btn-cc-primary" asp-controller="Teammates" asp-action="Find" asp-route-id="@Model.ProjectId">Find teammates</a>
+                    </div>
+                    @if (Model.PendingRequestCount > 0)
+                    {
+                        <a class="d-inline-block small fw-semibold mt-2" asp-controller="Requests" asp-action="Index">
+                            View join requests (@Model.PendingRequestCount)
+                        </a>
+                    }
+                }
+                else if (!Model.IsLoggedIn)
+                {
+                    <a class="btn btn-cc-primary" asp-controller="Account" asp-action="Login"
+                       asp-route-returnUrl="@Context.Request.Path">Log in to join</a>
+                }
+                else if (Model.IsMember)
+                {
+                    <span class="cc-pill cc-pill-open">You are in this team</span>
+                }
+                else if (Model.HasPendingRequest)
+                {
+                    <span class="cc-pill cc-pill-inprogress">Request pending</span>
+                    <p class="small text-muted mt-2 mb-0">Waiting for the owner's reply</p>
+                }
+                else if (Model.Status == "Completed")
+                {
+                    <span class="cc-pill cc-pill-completed">Project completed</span>
+                }
+                else if (Model.SpotsLeft == 0)
+                {
+                    <span class="cc-pill cc-pill-completed">Team is full</span>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-cc-primary"
+                            data-bs-toggle="collapse" data-bs-target="#joinForm"
+                            aria-expanded="false" aria-controls="joinForm">
+                        Request to join
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- join request form (opens when "Request to join" is clicked) -->
+        @if (canRequest)
+        {
+            <div class="collapse" id="joinForm">
+                <form asp-controller="Requests" asp-action="Send" method="post" class="cc-join-form mt-4">
+                    <input type="hidden" name="projectId" value="@Model.ProjectId" />
+                    <label for="message" class="form-label">Message to @Model.OwnerName (optional)</label>
+                    <textarea id="message" name="message" maxlength="500" rows="3" class="form-control"
+                              placeholder="e.g. Hi! I know C# and SQL Server and would love to work on the backend."></textarea>
+                    <div class="d-flex justify-content-end mt-3">
+                        <button type="submit" class="btn btn-cc-primary">Send request</button>
+                    </div>
+                </form>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ===== Left: about, skills, progress ===== -->
+        <div class="col-lg-8">
+            <div class="cc-card mb-4 cc-reveal">
+                <h5 class="mb-2">About this project</h5>
+                <p class="text-muted mb-0 cc-prewrap">@Model.Description</p>
+            </div>
+
+            <div class="cc-card mb-4 cc-reveal">
+                <h5 class="mb-3">Skills needed</h5>
+                @foreach (var skill in Model.Skills)
+                {
+                    <span class="cc-badge">@skill</span>
+                }
+            </div>
+
+            <div class="cc-card cc-reveal">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Progress <span class="cc-gradient-text">@Model.Progress%</span></h5>
+                    @if (Model.IsMember)
+                    {
+                        <a class="small fw-semibold" asp-controller="Milestones" asp-action="Index" asp-route-id="@Model.ProjectId">Manage milestones &rarr;</a>
+                    }
+                </div>
+                <div class="cc-progress mb-2">
+                    <div class="cc-progress-bar" data-progress="@Model.Progress"></div>
+                </div>
+                <p class="small text-muted mb-0">
+                    @if (Model.MilestonesTotal == 0)
+                    {
+                        @:No milestones added yet.
+                    }
+                    else
+                    {
+                        @:@Model.MilestonesDone of @Model.MilestonesTotal milestones completed
+                    }
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== Right: team ===== -->
+        <div class="col-lg-4">
+            <div class="cc-card cc-reveal">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Team</h5>
+                    <span class="text-muted small">@Model.Members.Count / @Model.TeamSize</span>
+                </div>
+
+                @foreach (var member in Model.Members)
+                {
+                    <div class="cc-member">
+                        <span class="cc-avatar @(member.Role == "Owner" ? "" : "a2")">@member.Initials</span>
+                        <div class="flex-grow-1">
+                            <a asp-controller="Profile" asp-action="Index" asp-route-id="@member.UserId">@member.FullName</a>
+                        </div>
+                        <span class="cc-pill @(member.Role == "Owner" ? "cc-pill-completed" : "cc-pill-open")">@member.Role</span>
+                    </div>
+                }
+
+                <p class="small mt-3 mb-0">
+                    @if (Model.SpotsLeft > 0)
+                    {
+                        <span class="cc-spots">@Model.SpotsLeft @(Model.SpotsLeft == 1 ? "spot" : "spots") left</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Team is complete</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+</section>

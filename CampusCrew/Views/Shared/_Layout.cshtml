@@ -1,0 +1,115 @@
+﻿@*
+    CampusCrew - _Layout.cshtml
+    Location : Views/Shared/_Layout.cshtml
+    Purpose  : Master page. Navbar + footer shown on every page.
+               Each page's own content appears at @RenderBody().
+*@
+@{
+    // Which controller is showing this page? (Home, Account, Projects...)
+    // Used to highlight the active link in the navbar.
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // True only after the student logs in (we build login in Phase 4).
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CampusCrew</title>
+
+    <!-- 1. Bootstrap first, 2. our design system on top -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/animations.css" asp-append-version="true" />
+    <script>document.documentElement.classList.add('cc-js');</script>
+    <link rel="stylesheet" href="~/CampusCrew.styles.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg cc-navbar">
+            <div class="container">
+
+                <!-- Logo -->
+                <a class="navbar-brand fw-bold fs-4" asp-controller="Home" asp-action="Index">
+                    Campus<span class="cc-gradient-text">Crew</span>
+                </a>
+
+                <!-- Hamburger button (shows on mobile only) -->
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#ccNav"
+                        aria-controls="ccNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="ccNav">
+
+                    <!-- Left side links -->
+                    <ul class="navbar-nav me-auto gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Projects" ? "active" : "")"
+                               asp-controller="Projects" asp-action="Index">Explore Projects</a>
+                        </li>
+
+                        @if (isLoggedIn)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Dashboard" ? "active" : "")"
+                                   asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Requests" ? "active" : "")"
+                                   asp-controller="Requests" asp-action="Index">Requests</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Right side: login buttons OR profile + logout -->
+                    <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        @if (isLoggedIn)
+                        {
+                            <a class="nav-link @(currentController == "Profile" ? "active" : "")"
+                               asp-controller="Profile" asp-action="Index">My Profile</a>
+
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-cc-outline btn-sm">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            <a class="btn btn-cc-primary" asp-controller="Account" asp-action="Register">Get Started</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= PAGE CONTENT ================= -->
+    <main role="main" class="container py-4 flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="cc-footer py-4 mt-5">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year CampusCrew &middot; Where Student Ideas Become Projects</span>
+            <span>Built with ASP.NET Core MVC &amp; SQL Server</span>
+        </div>
+    </footer>
+
+    <!-- Scripts at the end so the page shows faster -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

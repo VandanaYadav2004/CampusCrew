@@ -1,0 +1,91 @@
+﻿@*
+    CampusCrew - Explore projects (search + filters)
+    Location : Views/Projects/Index.cshtml
+*@
+@model ExploreViewModel
+@{
+    ViewData["Title"] = "Explore projects";
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="cc-dash">
+    <div class="cc-blob cc-blob-1"></div>
+    <div class="cc-blob cc-blob-2"></div>
+
+    <!-- ===== Header ===== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 cc-reveal">
+        <div>
+            <p class="text-muted mb-1">Explore</p>
+            <h1 class="fw-bold mb-0">Find a project to <span class="cc-gradient-text">join</span></h1>
+        </div>
+        @if (isLoggedIn)
+        {
+            <a class="btn btn-cc-primary" asp-action="Create">+ Create project</a>
+        }
+        else
+        {
+            <a class="btn btn-cc-primary" asp-controller="Account" asp-action="Register">Get Started</a>
+        }
+    </div>
+
+    <!-- ===== Search + filters (GET form, so filters stay in the URL) ===== -->
+    <form method="get" asp-action="Index" class="cc-glass cc-filter-bar p-3 mb-4 cc-reveal">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-5">
+                <input asp-for="Search" class="form-control" placeholder="Search by title or description..." aria-label="Search projects" />
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select" aria-label="Category">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <select asp-for="SkillId" asp-items="Model.Skills" class="form-select" aria-label="Skill">
+                    <option value="">Any skill</option>
+                </select>
+            </div>
+            <div class="col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-cc-primary flex-grow-1">Search</button>
+                @if (Model.HasFilters)
+                {
+                    <a class="btn btn-cc-outline" asp-action="Index">Clear</a>
+                }
+            </div>
+        </div>
+    </form>
+
+    <!-- ===== Results ===== -->
+    <p class="text-muted mb-3">
+        @Model.Projects.Count @(Model.Projects.Count == 1 ? "project" : "projects") found
+    </p>
+
+    @if (Model.Projects.Count == 0)
+    {
+        <div class="cc-card cc-empty cc-reveal">
+            <div class="cc-empty-icon">&#128269;</div>
+            @if (Model.HasFilters)
+            {
+                <h5>No projects match your search</h5>
+                <p class="text-muted">Try a different word or remove a filter.</p>
+                <a class="btn btn-cc-outline" asp-action="Index">Clear filters</a>
+            }
+            else
+            {
+                <h5>No projects yet</h5>
+                <p class="text-muted">Be the first to share a project idea with your campus.</p>
+                <a class="btn btn-cc-primary" asp-action="Create">+ Create the first project</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var project in Model.Projects)
+            {
+                <div class="col-md-6 col-lg-4 cc-reveal">
+                    <partial name="_ProjectCard" model="project" />
+                </div>
+            }
+        </div>
+    }
+</section>

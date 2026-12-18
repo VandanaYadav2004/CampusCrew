@@ -1,0 +1,237 @@
+/* =========================================================
+   CampusCrew - site.css
+   Location : wwwroot/css/site.css
+   Purpose  : Global design system - colours, font, buttons,
+              cards, forms. Loaded on every page by _Layout.
+   ========================================================= */
+
+/* Google Font (needs internet; falls back to Segoe UI) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ---------- 1. Design tokens (our colour palette) ---------- */
+:root {
+    --cc-primary: #6C4CF1; /* main purple */
+    --cc-primary-dark: #5133D4; /* purple on hover */
+    --cc-blue: #4F8BFF;
+    --cc-pink: #FF8FC7;
+    --cc-lavender: #EFEAFF; /* light purple background */
+    --cc-ink: #1E1B39; /* main text colour */
+    --cc-muted: #6B6888; /* secondary text */
+    --cc-bg: #F8F6FF; /* page background */
+    --cc-card: #FFFFFF;
+    --cc-border: #E7E2FB;
+    --cc-success: #22C55E;
+    --cc-warning: #F59E0B;
+    --cc-danger: #EF4444;
+    --cc-gradient: linear-gradient(135deg, #6C4CF1 0%, #4F8BFF 60%, #FF8FC7 100%);
+    --cc-radius: 18px;
+    --cc-radius-sm: 12px;
+    --cc-shadow: 0 10px 30px rgba(108, 76, 241, 0.10);
+    --cc-shadow-hover: 0 18px 40px rgba(108, 76, 241, 0.18);
+    --cc-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---------- 2. Base page styles ---------- */
+html {
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    font-family: var(--cc-font);
+    color: var(--cc-ink);
+    background-color: var(--cc-bg);
+    /* two soft colour glows in the background */
+    background-image: radial-gradient(circle at 10% 0%, rgba(108, 76, 241, 0.10), transparent 40%), radial-gradient(circle at 90% 10%, rgba(255, 143, 199, 0.12), transparent 35%);
+    background-attachment: fixed;
+    
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    color: var(--cc-ink);
+    letter-spacing: -0.02em;
+}
+
+a {
+    color: var(--cc-primary);
+    text-decoration: none;
+}
+
+    a:hover {
+        color: var(--cc-primary-dark);
+    }
+
+.text-muted {
+    color: var(--cc-muted) !important;
+}
+
+/* ---------- 3. Gradient text (for headings) ---------- */
+.cc-gradient-text {
+    background: var(--cc-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- 4. Glass navbar ---------- */
+.cc-navbar {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--cc-border);
+}
+
+    .cc-navbar .nav-link {
+        color: var(--cc-ink);
+        font-weight: 500;
+        border-radius: 10px;
+        padding: 0.5rem 0.9rem !important;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+        .cc-navbar .nav-link:hover,
+        .cc-navbar .nav-link.active {
+            background: var(--cc-lavender);
+            color: var(--cc-primary);
+        }
+
+/* ---------- 5. Buttons ---------- */
+.btn-cc-primary {
+    background: var(--cc-gradient);
+    background-size: 200% 200%;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(108, 76, 241, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-position 0.4s ease;
+}
+
+    .btn-cc-primary:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(108, 76, 241, 0.35);
+        background-position: 100% 0;
+    }
+
+.btn-cc-outline {
+    background: transparent;
+    color: var(--cc-primary);
+    border: 2px solid var(--cc-primary);
+    border-radius: 999px;
+    padding: 0.6rem 1.4rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .btn-cc-outline:hover {
+        background: var(--cc-primary);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+/* keyboard focus ring in our purple */
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--cc-primary);
+    box-shadow: 0 0 0 0.25rem rgba(108, 76, 241, 0.25);
+}
+
+/* ---------- 6. Cards ---------- */
+.cc-card {
+    background: var(--cc-card);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+    box-shadow: var(--cc-shadow);
+    padding: 1.5rem;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* add this class when a card should lift on hover */
+.cc-card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--cc-shadow-hover);
+}
+
+/* frosted-glass panel (used carefully: hero, login box) */
+.cc-glass {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: var(--cc-radius);
+    box-shadow: var(--cc-shadow);
+}
+
+/* ---------- 7. Skill badges ---------- */
+.cc-badge {
+    display: inline-block;
+    background: var(--cc-lavender);
+    color: var(--cc-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    margin: 0 0.35rem 0.35rem 0;
+}
+
+/* green badge = skill that matches a project */
+.cc-badge-match {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803D;
+}
+
+/* ---------- 8. Forms ---------- */
+.form-control,
+.form-select {
+    border-radius: var(--cc-radius-sm);
+    border: 1px solid var(--cc-border);
+    padding: 0.7rem 1rem;
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ---------- 9. Progress bar ---------- */
+.cc-progress {
+    height: 10px;
+    background: var(--cc-lavender);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* width starts at 0; site.js will animate it to the real % */
+.cc-progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--cc-gradient);
+    border-radius: 999px;
+    transition: width 1.2s ease-out;
+}
+
+/* ---------- 10. Footer ---------- */
+.cc-footer {
+    border-top: 1px solid var(--cc-border);
+    color: var(--cc-muted);
+    font-size: 0.9rem;
+}
+
+/* ---------- 11. Respect "reduce motion" setting ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
